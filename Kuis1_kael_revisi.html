@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuis Olimpiade Bareng Si Momo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#cfeeff;--card:#fff;--ink:#27305a;--pink:#ff6fae;--yel:#ffd84d;--ok:#b9f2c4;--no:#ffc2c2}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b2045;--card:#2a3166;--ink:#f3f4ff;--ok:#1f6b45;--no:#8a3350}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(#fff5 3px,transparent 4px) 0 0/44px 44px;color:var(--ink);font:18px/1.5 Fredoka,"Comic Sans MS",sans-serif;padding:16px}
+main{max-width:620px;margin:auto}
+.top{display:flex;justify-content:space-between;font-weight:600}
+.bar{height:14px;background:var(--card);border:3px solid var(--ink);border-radius:20px;margin:8px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink);transition:width .4s}
+.momo{display:flex;gap:10px;align-items:center;margin:12px 0}
+.face{font-size:52px}
+.say{background:var(--yel);color:#27305a;border-radius:18px 18px 18px 4px;padding:8px 14px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:20px}
+button{font:inherit;color:var(--ink);cursor:pointer;border:3px solid var(--ink);border-radius:16px;background:var(--card);padding:10px 14px}
+button:focus-visible{outline:4px solid var(--pink)}
+.opt{display:block;width:100%;text-align:left;margin-top:10px}
+.opt:hover:enabled{transform:translateY(-2px);background:var(--yel);color:#27305a}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--ok)}.opt.no{background:var(--no);animation:shake .4s}
+.big{background:var(--pink);color:#27305a;font-weight:700;margin-top:14px}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button:disabled{cursor:default}#prev:disabled{opacity:.4}
+.why{margin-top:14px;border-top:3px dashed var(--pink);padding-top:10px}
+svg{display:block;max-width:220px;margin:10px auto;fill:none;stroke:var(--ink);stroke-width:3}
+.conf{position:fixed;top:-30px;font-size:24px;pointer-events:none;animation:fall 1.8s linear forwards}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const fig=`<svg viewBox="0 0 220 220" role="img" aria-label="Lingkaran dan persegi panjang di pojok"><path d="M10 5V210H215"/><circle cx="110" cy="110" r="100"/><rect x="10" y="190" width="40" height="20" fill="#ff6fae"/><text x="54" y="186" fill="currentColor" stroke="none">P</text></svg>`;
+// [topik, soal, [jawaban benar, pengecoh...], petunjuk, pembahasan, gambar]
+const Q=[
+["Geometri","Persegi panjang 8 × 4 cm berada di pojok siku-siku. Sebuah lingkaran menyinggung kedua garis pojok dan melewati sudut dalam persegi panjang (P). Luas lingkaran itu…",["400π cm²","16π cm²","144π cm²","100π cm²"],"Pakai Pythagoras: (r−8)² + (r−4)² = r². Lingkarannya besar!","r² − 24r + 80 = 0, jadi r = 20 (r = 4 terlalu kecil). Luas = 400π cm².",fig],
+["Geometri","Lingkaran berkeliling 2 cm menggelinding di luar segi delapan beraturan bersisi 3 cm sampai kembali ke awal. Banyak putarannya…",["13","12","14","8"],"Jangan lupa belokan di tiap sudut.","Sisi lurus: 24 ÷ 2 = 12 putaran. Semua sudut luar = 360°, tambah 1. Total 13."],
+["Kombinatorik","Banyak bilangan 4 angka yang diawali 2 dan memiliki tepat dua angka yang sama adalah…",["432","216","504","384"],"Bagi dua kasus: angka kembarnya 2, atau bukan 2.","Kembar 2: 3×9×8 = 216. Kembar lain: 9×8×3 = 216. Total 432."],
+["Soal cerita","16 pecatur saling bertanding satu kali. Laga seri membagikan 2 poin, laga tidak seri 3 poin. Total 275 poin. Banyak laga tidak seri…",["35","40","85","45"],"Andaikan semua laga seri dulu.","Ada 120 laga. Jika semua seri: 240 poin. Kelebihan 275 − 240 = 35."],
+["Logika","a dan b real, 2a + 2b = 4 + ab, dan a bukan bilangan bulat. Rani: “b bulat genap positif.” Dito: “b mungkin bukan bulat.” Siapa benar?",["Rani","Dito","Keduanya benar","Keduanya salah"],"Pindahkan ke satu ruas lalu faktorkan.","(a−2)(b−2) = 0. Karena a ≠ 2, maka b = 2."],
+["Logika","Ada 9 koin, 1 palsu dan lebih ringan. Dengan neraca dua lengan, minimal berapa kali menimbang agar pasti ketemu?",["2","3","4","8"],"Bagi koin menjadi 3 kelompok.","Timbang 3 lawan 3, lalu 1 lawan 1 dari kelompok tersangka."],
+["Teori bilangan","a, b, c, d bilangan asli berbeda dengan a+b+c+d = 2028. FPB terbesar keempatnya…",["169","156","202","338"],"g harus membagi 2028 dan jumlah p+q+r+s minimal 10.","2028 = 169 × 12, dengan 12 = 1+2+3+6. FPB = 169."],
+["Teka-teki angka","Digit 1 sampai 9 dipakai tepat sekali pada ABC + DEF = GHI. Nilai G+H+I…",["18","9","15","24"],"Ingat sifat keterbagian 9.","G+H+I kelipatan 9 dan 9 mustahil, jadi 18. Contoh: 235+746=981."],
+["Deret","28/(1×2) + 28/(1×2+2×3) + … + 28/(1×2+2×3+…+12×13) = …",["270/13","45/182","135/13","90/13"],"Penyebut ke-n adalah n(n+1)(n+2)/3.","84 × ½(½ − 1/182) = 84 × 45/182 = 270/13."],
+["Pecahan","1/12 + 1/60 + 1/140 + … + 1/3596 = a/b (paling sederhana). Nilai a+b…",["139","278","124","61"],"Bagi semua penyebut dengan 4.","¼ × ½ × (1 − 1/31) = 15/124, jadi a+b = 139."],
+["Aljabar","Nilai √(4065 × 13 + 2026²) adalah…",["2039","2026","2052","4065"],"4065 = 2×2026 + 13.","Isi akar = (2026+13)², hasilnya 2039."],
+["Aljabar","a⁴ + a²b² + b⁴ = 133 dan a² + ab + b² = 19. Nilai ab…",["6","12","7","13"],"Faktorkan persamaan pertama.","a² − ab + b² = 133/19 = 7. Maka 2ab = 12, ab = 6."],
+["Aljabar","bc + 1/a = ca + 2/b = ab + 10/c = 1/(a+b+c). Nilai a+b+c…",["−∛3/3","−∛9/3","∛3/3","−4"],"Misalkan t = abc dan s = a+b+c.","3t+13 = 1, t = −4. a=−3s, b=−2s, c=6s, sehingga 36s³ = −4 dan s = −∛3/3."]
+];
+const app=document.getElementById('app');
+let i,score,S;
+const mix=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]]}return a};
+const momo=(f,t)=>{document.getElementById('face').textContent=f;document.getElementById('say').textContent=t};
+const party=()=>{for(let n=0;n<24;n++){const e=document.createElement('span');e.className='conf';e.textContent=mix(['🎉','⭐','🍭','🌸'])[0];e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()*.5+'s';document.body.append(e);setTimeout(()=>e.remove(),2500)}};
+const mascot=(f,t)=>`<div class="momo" aria-live="polite"><span class="face" id="face">${f}</span><div class="say" id="say">${t}</div></div>`;
+function start(){
+  app.innerHTML=mascot('🐱','Halo! Aku Momo. 13 soal, tiap soal 2 kesempatan.')+`<div class="card"><h1>Kuis Olimpiade SMP Kelas 7</h1><p>Benar pertama kali: 10 poin. Benar kedua kali: 5 poin.</p><button class="big" id="go">Mulai main</button></div>`;
+  document.getElementById('go').onclick=()=>{i=0;score=0;S=Q.map(q=>({order:mix(q[2]),tries:2,wrong:[],done:false,ok:false}));show()};
+}
+function show(){
+  const [topik,soal,,hint,why,gbr]=Q[i],s=S[i];
+  app.innerHTML=`<div class="top"><span>Soal ${i+1} dari ${Q.length}: ${topik}</span><span>⭐ <b>${score}</b></span></div><div class="bar"><i style="width:${S.filter(x=>x.done).length/Q.length*100}%"></i></div>`+
+  (s.done?mascot(s.ok?'😻':'😿',s.ok?'Benar! Soal ini sudah selesai.':'Belum tepat. Cek pembahasannya.'):
+   s.wrong.length?mascot('🙀',`Sisa 1 kesempatan ❤️. Petunjuk: ${hint}`):mascot('🐱','Kamu punya 2 kesempatan ❤️❤️'))+
+  `<div class="card"><div>${soal}</div>${gbr||''}${s.order.map((o,n)=>{
+    const benar=s.done&&o===Q[i][2][0],salah=s.wrong.includes(o);
+    return `<button class="opt${benar?' ok':salah?' no':''}" data-n="${n}"${s.done||salah?' disabled':''}>${'ABCD'[n]}. ${o}</button>`}).join('')}
+  ${s.done?`<div class="why"><b>Pembahasan:</b> ${why}</div>`:''}
+  <div class="nav"><button class="big" id="prev"${i?'':' disabled'}>⬅ Kembali</button><button class="big" id="next">${i===Q.length-1?'Lihat hasil':s.done?'Berikutnya ➡':'Lewati ⏭'}</button></div></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(s.order[b.dataset.n]));
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>i===Q.length-1?result():go(i+1);
+}
+function go(n){i=n;show();scrollTo(0,0)}
+function pick(o){
+  const s=S[i];
+  if(o===Q[i][2][0]){
+    const p=s.tries===2?10:5;score+=p;s.done=s.ok=true;show();party();
+    momo('😻',`Yeay, benar! +${p} poin`);
+  }else{
+    s.wrong.push(o);s.tries--;if(!s.tries)s.done=true;show();
+  }
+}
+function result(){
+  const max=Q.length*10,r=score/max,skip=S.findIndex(x=>!x.done);
+  const [f,t]=r>=.8?['🏆','Juara olimpiade! Keren banget!']:r>=.5?['😺','Bagus! Sedikit lagi jadi juara.']:['🐣','Tidak apa-apa, latihan lagi ya!'];
+  app.innerHTML=mascot(f,t)+`<div class="card"><h1>${score} / ${max} poin</h1><p>${S.filter(x=>x.ok).length} dari ${Q.length} soal benar. Klik nomor untuk melihat soalnya.</p><p>${S.map((x,n)=>`<button class="num" data-n="${n}">${x.ok?'✅':x.done?'❌':'⏭'} ${n+1}</button>`).join(' ')}</p><div class="nav">${skip<0?'':'<button class="big" id="skip">Kerjakan yang dilewati</button>'}<button class="big" id="again">Main lagi</button></div></div>`;
+  app.querySelectorAll('.num').forEach(b=>b.onclick=()=>go(+b.dataset.n));
+  if(skip>=0)document.getElementById('skip').onclick=()=>go(skip);
+  document.getElementById('again').onclick=start;if(r>=.5)party();scrollTo(0,0);
+}
+start();
+</script>
+</body>
+</html>
